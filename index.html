@@ -1,0 +1,166 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN">
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>МегаМаркет 2005 — Интернет-магазин</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<table class="main-table">
+  <tr>
+    <td colspan="2" class="header-cell">
+      <div class="logo-text">ГИПЕРГАМИЯ 2005 СУПЕРМАРКЕТ</div>
+      <div>Самые низкие цены в Рунете! Доставке похуй на Россию!</div>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" class="menu-bar">
+      <b>Категории:</b>
+      <a href="#" onclick="filterCat('all'); return false;">Все товары</a> |
+      <a href="#" onclick="filterCat('pc'); return false;">Компьютеры и диски</a> |
+      <a href="#" onclick="filterCat('phone'); return false;">Сотовые телефоны</a> |
+      <a href="#" onclick="filterCat('clothes'); return false;">Модная одежда</a>
+      <a href="new.html">Лента новостей</a>
+      &nbsp;&nbsp;&nbsp;&nbsp;
+      Поиск: <input type="text" id="searchInput" onkeyup="doSearch()" size="15">
+    </td>
+  </tr>
+  <tr>
+    <td class="sidebar">
+      <div class="box-title">ВАША ЗИНА</div>
+      <div id="cartBox">Корзина пуста :(</div>
+      <br>
+      <div><b>Итого: <span id="totalPrice">0</span> руб.</b></div>
+      <br>
+      <button class="btn" onclick="makeOrder()">Оформить заказ!</button>
+      <button class="btn" onclick="clearCart()">Очистить</button>
+      <br><br>
+      <div class="box-title">НОВОСТИ МАГАЗИНА</div>
+      <div style="font-size: 11px;">
+        <b>12.04.2005</b><br>
+        Завезли новые диски с играми и болванки CD-R!<br><br>
+        <b>05.04.2005</b><br>
+        Скидки на чехлы для Nokia 1488!
+      </div>
+    </td>
+
+    <td class="content">
+      <div class="box-title" id="catHeader">ВИТРИНА ТОВАРОВ (ХИТЫ ПРОДАЖ)</div>
+      <div id="productsArea"></div>
+    </td>
+  </tr>
+  <tr>
+    <td colspan="2" class="footer">
+      Сайт сделал твой батат &copy; 2005 | Работает лучше - Нет.
+    </td>
+  </tr>
+</table>
+
+<script>
+var tovary = [
+  { id: 1, name: "Диск GTA Саня Андре (DVD)", cat: "pc", price: 150, pic: './IMG/та.png' },
+  { id: 2, name: "Телефон СИМЭН ЦЕ65", cat: "phone", price: 3200, pic: './IMG/simen.png' },
+  { id: 3, name: "Мышка шакированая Penius", cat: "pc", price: 180, pic: './IMG/мышь пс2.png' },
+  { id: 4, name: "Джинсам труба! Широкие и рваные :(", cat: "clothes", price: 950, pic: './IMG/ДЖИН.png' },
+  { id: 5, name: "Папа дисков CD-R -10 шт", cat: "pc", price: 120, pic: './IMG/БАЛВАНКА.png' },
+  { id: 6, name: "Фимоз кожаный на пояс", cat: "phone", price: 200, pic: './IMG/FIMOZ.png' }
+];
+
+var korzina = [];
+var tekushayaKat = "all";
+
+function showTovary() {
+  var area = document.getElementById("productsArea");
+  var poisk = document.getElementById("searchInput").value.toLowerCase();
+  area.innerHTML = "";
+
+  for (var i = 0; i < tovary.length; i++) {
+    var t = tovary[i];
+
+    if (tekushayaKat != "all" && t.cat != tekushayaKat) {
+      continue;
+    }
+
+    if (poisk != "" && t.name.toLowerCase().indexOf(poisk) == -1) {
+      continue;
+    }
+
+    var html = '<div class="product-card">';
+        html += '<div class="pic-box"><img src="' + t.pic + '" alt="' + t.name + '" style="width: 100%; height: 100%; object-fit: fill; display: block;"></div>'
+    html += '<b>' + t.name + '</b><br>';
+    html += '<div class="price">Цена: ' + t.price + ' руб.</div>';
+    html += '<button class="btn" onclick="addToCart(' + t.id + ')">В корзину</button>';
+    html += '</div>';
+
+
+    area.innerHTML += html;
+  }
+
+  if (area.innerHTML == "") {
+    area.innerHTML = "Ничего не найдено :(";
+  }
+}
+
+function filterCat(kat) {
+  tekushayaKat = kat;
+  showTovary();
+}
+
+function doSearch() {
+  showTovary();
+}
+
+function addToCart(id) {
+  for (var i = 0; i < tovary.length; i++) {
+    if (tovary[i].id == id) {
+      korzina.push(tovary[i]);
+      break;
+    }
+  }
+  updateCart();
+}
+
+function updateCart() {
+  var box = document.getElementById("cartBox");
+  var sumSpan = document.getElementById("totalPrice");
+
+  if (korzina.length == 0) {
+    box.innerHTML = "Корзина пуста :(";
+    sumSpan.innerHTML = "0";
+    return;
+  }
+
+  var text = "";
+  var summa = 0;
+  for (var i = 0; i < korzina.length; i++) {
+    text += '<div class="cart-item">' + (i + 1) + '. ' + korzina[i].name + ' - ' + korzina[i].price + ' р.</div>';
+    summa = summa + korzina[i].price;
+  }
+
+  box.innerHTML = text;
+  sumSpan.innerHTML = summa;
+}
+
+function clearCart() {
+  korzina = [];
+  updateCart();
+}
+
+function makeOrder() {
+  if (korzina.length == 0) {
+    alert("Сначала положите хоть что-нибудь в корзину!");
+    return;
+  }
+  var adres = prompt("Введите ваш адрес для отправки посылки наложенным платежом:", "г. Москва...");
+  if (adres != null && adres != "") {
+    alert("Спасибо за заказ! Посылка отправлена по адресу: " + adres);
+    clearCart();
+  }
+}
+
+showTovary();
+</script>
+
+</body>
+</html>
